@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  subject   String    @unique
+  username  String    @unique
+  name      String
+  verified  Boolean   @default(false)
+  college   String?
+  banned    Boolean   @default(false)
+  language  String    @default("python")
+  visible   Boolean   @default(true)
+  rating    Int       @default(1200)
+  games     Int       @default(0)
+  createdAt DateTime  @default(now())
+  hosted    Match[]   @relation("host")
+  joined    Match[]   @relation("guest")
+  attempts  Attempt[]
+  ratings   Rating[]
+  entries   Entry[]
+
+  @@index([rating])
+  @@index([college, rating])
+}
+
+model Puzzle {
+  id         String  @id
+  slug       String
+  version    Int
+  difficulty String
+  title      String
+  status     String  @default("draft")
+  data       Json
+  matches    Match[]
+
+  @@unique([slug, version])
+  @@index([status, difficulty])
+}
+
+model Match {
+  id             String      @id @default(cuid())
+  version        Int         @default(0)
+  hostId         String
+  guestId        String?
+  host           User        @relation("host", fields: [hostId], references: [id])
+  guest          User?       @relation("guest", fields: [guestId], references: [id])
+  hostReady      Boolean     @default(false)
+  guestReady     Boolean     @default(false)
+  mode           String      @default("private")
+  status         String      @default("lobby")
+  inviteHash     String?     @unique
+  expiresAt      DateTime
+  difficulty     String
+  minutes        Int
+  puzzleId       String?
+  puzzle         Puzzle?     @relation(fields: [puzzleId], references: [id])
+  startAt        DateTime?
+  deadlineAt     DateTime?
+  freezeAt       DateTime?
+  concededBy     String?
+  winnerId       String?
+  solveMs        Int?
+  reason         String?
+  rematchBy      String?
+  rematchExpires DateTime?
+  rematchId      String?     @unique
+  previousId     String?     @unique
+  createdAt      DateTime    @default(now())
+  eventId        String?
+  event          Tournament? @relation(fields: [eventId], references: [id])
+  attempts       Attempt[]
+  ratings        Rating[]
+  reports        Report[]
+
+  @@index([hostId, createdAt])
+  @@index([guestId, createdAt])
+  @@index([status, deadlineAt])
+  @@index([status, expiresAt])
+  @@index([eventId])
+}
+
+model Attempt {
+  id          String    @id @default(cuid())
+  matchId     String
+  match       Match     @relation(fields: [matchId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  sequence    Int
+  key         String
+  receivedAt  DateTime
+  language    String
+  kind        String
+  source      String?
+  customInput String?
+  verdict     String    @default("queued")
+  output      String?
+  error       String?
+  finishedAt  DateTime?
+
+  @@unique([matchId, sequence])
+  @@unique([matchId, userId, key])
+  @@index([verdict, receivedAt])
+}
+
+model Notice {
+  id        String   @id @default(cuid())
+  matchId   String
+  version   Int
+  createdAt DateTime @default(now())
+
+  @@unique([matchId, version])
+}
+
+model Rating {
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id])
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  before  Int
+  delta   Int
+
+  @@id([matchId, userId])
+}
+
+model Ticket {
+  userId     String   @id
+  mode       String
+  difficulty String
+  rating     Int
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([mode, difficulty, createdAt])
+}
+
+model Friendship {
+  id        String  @id
+  sender    String
+  recipient String
+  accepted  Boolean @default(false)
+  challenge String?
+
+  @@index([recipient])
+  @@index([sender])
+}
+
+model Tournament {
+  id         String   @id @default(cuid())
+  title      String
+  difficulty String
+  status     String   @default("open")
+  createdAt  DateTime @default(now())
+  entries    Entry[]
+  matches    Match[]
+}
+
+model Entry {
+  eventId String
+  event   Tournament @relation(fields: [eventId], references: [id])
+  userId  String
+  user    User       @relation(fields: [userId], references: [id])
+
+  @@id([eventId, userId])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  reporter  String
+  target    String?
+  category  String
+  details   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([resolved, createdAt])
+}
+
+model Audit {
+  id        String   @id @default(cuid())
+  actor     String
+  target    String
+  action    String
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model Feedback {
+  userId    String
+  matchId   String
+  model     String
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@id([userId, matchId, model])
+}
+
+model Control {
+  id     String  @id
+  paused Boolean @default(false)
+}

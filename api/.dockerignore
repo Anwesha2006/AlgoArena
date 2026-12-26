@@ -1,0 +1,7 @@
+*
+!package.json
+!package-lock.json
+!prisma/
+!tsconfig.json
+!src/
+src/**/*.test.ts

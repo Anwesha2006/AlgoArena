@@ -1,0 +1,13 @@
+{
+  "name": "algoarena",
+  "private": true,
+  "scripts": {
+    "setup": "node local.mjs && docker compose --env-file api/.env up -d && npm --prefix api ci && npm --prefix web ci && npm --prefix api run build && npm --prefix api run migrate && npm --prefix api run seed",
+    "check": "npm --prefix api run typecheck && npm --prefix api run lint && npm --prefix api test && npm --prefix web run typecheck && npm --prefix web run lint",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "prettier": "^3"
+  }
+}

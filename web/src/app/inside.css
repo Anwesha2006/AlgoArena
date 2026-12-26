@@ -1,0 +1,254 @@
+.page,
+.smallpage {
+  padding-block: 60px 96px;
+}
+@media (max-width: 720px) {
+  .hero .keyart {
+    margin: 0 -4% 15px;
+  }
+}
+.smallpage {
+  max-width: 440px;
+  margin: auto;
+  width: 89%;
+}
+.page h1,
+.smallpage h1 {
+  font: 700 clamp(34px, 4vw, 52px)/1.1 var(--font-display);
+  letter-spacing: -0.055em;
+  margin: 14px 0 38px;
+}
+.notice,
+.error {
+  border-left: 2px solid #e9bc74;
+  background: #201e1b;
+  padding: 13px 16px;
+  font-size: 14px;
+  color: #ebd8b5;
+  line-height: 1.55;
+  margin: 16px 0;
+}
+.error {
+  border-color: #ff828e;
+  background: #291920;
+  color: #ffc4cf;
+}
+.split {
+  display: grid;
+  gap: 16px;
+  padding-top: 25px;
+  margin-top: 25px;
+  border-top: 1px solid var(--stroke);
+}
+.duel-setup {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 7%;
+  align-items: start;
+}
+.duel-setup aside {
+  border-top: 2px solid var(--aqua);
+  padding: 28px;
+  background: #15191f;
+  display: grid;
+  gap: 16px;
+}
+.duel-setup aside .notice {
+  margin: 0;
+}
+.spec {
+  font: 500 12px var(--font-mono);
+  color: #d8dce1;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-block: 18px;
+  border-top: 1px solid var(--stroke);
+}
+.spec svg:nth-child(2) {
+  margin-left: 8px;
+}
+.row,
+.spread {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.spread {
+  justify-content: space-between;
+}
+.mode-tabs {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 30px;
+}
+.mode-tabs button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #333842;
+  gap: 16px;
+  padding: 17px 22px;
+  border-radius: 6px;
+}
+.mode-tabs i {
+  border: 1px solid #54606d;
+  border-radius: 50%;
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+}
+.mode-tabs b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.mode-tabs small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.options {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.options legend,
+.field {
+  font-weight: 520;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #181d24;
+  border-radius: 7px;
+  width: fit-content;
+  max-width: 100%;
+}
+.switch button {
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 14px;
+  text-transform: capitalize;
+  font-weight: 550;
+  color: #b4b9c3;
+}
+.mode-tabs button:hover,
+.switch button:hover {
+  background: #1b2229;
+}
+.mode-tabs button[aria-pressed='true'],
+.switch button[aria-pressed='true'] {
+  border-color: #45858b;
+  background: #122528;
+  color: #76f2f4;
+}
+.mode-tabs button[aria-pressed='true'] i {
+  border: 5px solid var(--aqua);
+}
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.field input:not([type='checkbox']),
+.field select,
+.entry {
+  padding: 12px 14px;
+  min-width: 0;
+  color: white;
+  border: 1px solid #353c48;
+  border-radius: 5px;
+  background: #15191f;
+  font-size: 15px;
+}
+.field input[type='checkbox'] {
+  accent-color: var(--aqua);
+}
+.table-wrap {
+  overflow: auto;
+  margin: 28px 0;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.data-table th {
+  font: 500 11px var(--font-mono);
+  text-transform: uppercase;
+  color: var(--soft);
+  letter-spacing: 1.2px;
+}
+.data-table th,
+.data-table td {
+  padding: 17px;
+  text-align: left;
+  border-bottom: 1px solid var(--stroke);
+}
+.data-table th:last-child,
+.data-table td:last-child {
+  text-align: right;
+}
+.data-table tbody tr:hover {
+  background: #13171e;
+}
+.data-table td a:hover {
+  color: var(--aqua);
+}
+.list-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+.empty {
+  font-size: 15px;
+  padding: 42px 0;
+  border-block: 1px solid var(--stroke);
+  margin: 28px 0;
+  color: var(--soft);
+}
+.summary {
+  display: flex;
+  gap: 42px;
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.summary b {
+  display: block;
+  font: 600 30px var(--font-display);
+  color: white;
+}
+@media (max-width: 840px) {
+  .duel-setup {
+    display: block;
+  }
+  .duel-setup aside {
+    margin-top: 30px;
+  }
+  .page,
+  .smallpage {
+    padding-block: 34px 64px;
+  }
+  .page h1,
+  .smallpage h1 {
+    margin-bottom: 26px;
+  }
+  .mode-tabs button {
+    padding: 14px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 13px 11px;
+  }
+  .switch button {
+    padding: 7px 11px;
+  }
+  .options {
+    gap: 20px;
+  }
+}

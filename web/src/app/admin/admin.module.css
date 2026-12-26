@@ -1,0 +1,239 @@
+.page {
+  --line: #292d35;
+  --muted: #9ca6b5;
+  --accent: #57e4ea;
+  --code: var(--font-mono), monospace;
+  --heading: var(--font-display), sans-serif;
+  max-width: 1160px;
+  padding: 42px clamp(18px, 4vw, 48px) 88px;
+  color: #f4f5f6;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.page :is(h1, h2, h3) {
+  font-family: var(--heading);
+  line-height: 1.2;
+  font-weight: 650;
+}
+.page h1 {
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  letter-spacing: -0.055em;
+}
+.page h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+.page h3 {
+  font-size: 1.01rem;
+  letter-spacing: -0.015em;
+}
+.page :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.page :is(button, input):enabled {
+  cursor: pointer;
+}
+.page svg {
+  flex: none;
+}
+.eyebrow,
+.success,
+.error,
+.meta {
+  overflow-wrap: anywhere;
+}
+.eyebrow,
+.meta,
+.page time {
+  font: 12px/1.5 var(--code);
+  color: var(--muted);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+.success {
+  color: #65dfad;
+}
+.error {
+  color: #ff9292;
+}
+.page > p {
+  margin-top: 12px;
+}
+.row,
+.buttons,
+.item,
+.stats,
+.tabs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row,
+.stats,
+.item {
+  justify-content: space-between;
+}
+.buttons {
+  justify-content: flex-end;
+}
+.stats {
+  margin: 32px 0 40px;
+  padding: 22px 0;
+  border-block: 1px solid var(--line);
+  gap: 18px;
+}
+.stats > div {
+  font-size: 13px;
+  color: #b3bcc9;
+}
+.stats strong {
+  display: block;
+  font: 600 22px/1.3 var(--heading);
+  margin-top: 5px;
+}
+.stats strong:not(.error, .success) {
+  color: white;
+}
+.tabs {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+}
+.tabs button {
+  border-bottom: 2px solid transparent;
+  color: #abb5c3;
+  padding: 12px 2px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tabs button:hover {
+  color: #fff;
+}
+.tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.item {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+  overflow-wrap: anywhere;
+}
+.item > div:first-child {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.item p {
+  margin-top: 7px;
+  white-space: pre-wrap;
+}
+.item p:not(.meta) {
+  color: #cfdae6;
+}
+.item h3::first-letter {
+  text-transform: uppercase;
+}
+.empty {
+  padding: 20px 0;
+  color: var(--muted);
+}
+.dialog {
+  width: min(580px, 95vw);
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #373e48;
+  background: #14171d;
+  color: #f4f5f6;
+  border-radius: 8px;
+  max-height: 88dvh;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.dialog::backdrop {
+  background: #030405bb;
+}
+.dialog p {
+  margin: 12px 0;
+  white-space: pre-line;
+}
+.dialog p:not(.meta, .error) {
+  color: #bbc6d3;
+}
+.dialog h3 {
+  margin: 18px 0 8px;
+}
+.dialog label {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.dialog textarea,
+.dialog pre {
+  background: #0d1015;
+  border: 1px solid #343b47;
+  border-radius: 4px;
+  padding: 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.dialog textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+.dialog .editor,
+.dialog pre {
+  font: 13px/1.55 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dialog textarea.editor {
+  min-height: 220px;
+}
+.dialog label.check {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.dialog article > button {
+  margin-top: 18px;
+}
+@media (max-width: 680px) {
+  .stats > div {
+    width: calc(50% - 10px);
+  }
+  .stats {
+    margin: 20px 0;
+  }
+  .tabs {
+    gap: 14px;
+  }
+  .page {
+    font-size: 13px;
+  }
+  .page h2 {
+    font-size: 18px;
+  }
+  .buttons {
+    justify-content: flex-start;
+  }
+}

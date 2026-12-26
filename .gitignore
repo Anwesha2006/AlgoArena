@@ -1,0 +1,12 @@
+node_modules/
+.env*
+!.env.example
+dist/
+.next/
+.vercel/
+.railway/
+*.tsbuildinfo
+*.log
+web/public/vs/
+.local/
+coverage/
