@@ -3,10 +3,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ChevronDown, Swords } from 'lucide-react';
 import { useSession } from '@/lib/session';
+import { RankBadge } from './Insignia';
 import { Button } from './ui/button';
 const links = [
+  ['Home', '/'],
   ['Play', '/play'],
   ['Leaderboard', '/leaderboard'],
   ['Tournaments', '/events'],
@@ -34,7 +36,7 @@ export default function Navigation() {
             <Link
               key={url}
               href={url}
-              aria-current={path.startsWith(url) ? 'page' : undefined}
+              aria-current={(url === '/' ? path === url : path.startsWith(url)) ? 'page' : undefined}
               onClick={() => set(false)}
             >
               {name}
@@ -46,6 +48,7 @@ export default function Navigation() {
             <button className="account" onClick={() => set(!open)} aria-expanded={open}>
               <span className="avatar">{me.name[0]}</span>
               <span>{me.name}</span>
+              {me.verified && <RankBadge rating={me.rating} />}
               <ChevronDown size={15} />
             </button>
           ) : (
@@ -55,7 +58,7 @@ export default function Navigation() {
               </Link>
               <Button asChild size="sm">
                 <Link href="/play">
-                  Play now <ArrowUpRight />
+                  <Swords /> Play now
                 </Link>
               </Button>
             </>

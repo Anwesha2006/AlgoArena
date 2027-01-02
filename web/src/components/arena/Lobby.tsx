@@ -1,18 +1,33 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, Clock3, Flag, Link2, LockKeyhole, Swords, UserRoundPlus } from 'lucide-react';
+import { ArrowLeft, Check, Clock3, Flag, Link2, LockKeyhole, Swords } from 'lucide-react';
+import { Helmet } from '../Versus';
+import { RankBadge } from '../Insignia';
 import type { Player } from '@/lib/api';
 import type { RoomProps } from './Room';
 import { Brand, CopyText, Modal, seconds, Signal } from './UI';
 import s from './Arena.module.css';
 
-function Seat({ player, self }: { player: Player | null; self: boolean }) {
+function Seat({
+  player,
+  self,
+  away,
+  ranked,
+}: {
+  player: Player | null;
+  self: boolean;
+  away?: boolean;
+  ranked: boolean;
+}) {
   return (
     <div className={s.seat}>
-      <span className={s.avatar}>{player ? Array.from(player.name)[0] : <UserRoundPlus size={22} />}</span>
+      <div className={player ? s.crest : s.openSeat}>
+        <Helmet away={away} />
+      </div>
       <div>
         <div className={s.name}>
           {player?.name || 'Open seat'} {self && <span>You</span>}
         </div>
+        {ranked && player && <RankBadge rating={player.rating} />}
         <span className={s.muted}>
           {player ? (player.online ? 'Connected' : 'Offline') : 'Waiting for opponent'}
         </span>
@@ -62,14 +77,12 @@ export default function Lobby({ match, pending, action, report, online, now }: R
           {privateRoom ? <LockKeyhole size={14} /> : <Swords size={14} />} Duel lobby
         </div>
         <h1 className={s.title}>{title}</h1>
-        <p className={s.soft}>
-          Both players get the same problem when you’re ready. The first correct submission received by the
-          server wins.
-        </p>
+        <p className={s.soft}>Both players get the same problem. The first correct submission wins.</p>
         <div className={s.mobile}>A desktop browser works best for writing code.</div>
         <div className={s.seats}>
-          <Seat player={match.host} self={host} />
-          <Seat player={match.guest} self={!host} />
+          <Seat player={match.host} self={host} ranked={match.mode === 'ranked'} />
+          <b aria-hidden="true">VS</b>
+          <Seat player={match.guest} self={!host} away ranked={match.mode === 'ranked'} />
         </div>
         {showInvite && (
           <div>

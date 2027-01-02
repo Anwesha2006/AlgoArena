@@ -1,5 +1,7 @@
 # Judge worker
 
+For the Windows and WSL2 installation, follow the [local TLS, startup and verification guide](../../../ops/judge0/README.md). The local proxy requires both authentication headers.
+
 The API persists a submission in PostgreSQL before publication. BullMQ receives only its ID. The separate worker retrieves the participant's source and frozen problem, posts one batch over HTTPS and polls that batch by UUID. It never runs submitted source locally. All tests use separate Judge0 submissions. The worker compares actual output with expected values locally by ASCII whitespace-separated tokens. Expected values and reference solutions are omitted from requests. A scored submission returns only a verdict. Public/custom runs may return up to 8 KiB each of stdout and diagnostics.
 
 ## Configuration

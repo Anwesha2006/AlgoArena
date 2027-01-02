@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BrainCircuit, Check, Flag, History, RotateCcw, Swords, Trash2 } from 'lucide-react';
+import { Helmet } from '../Versus';
 import type { Feedback, Match, Player } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { RoomProps } from './Room';
@@ -167,7 +168,10 @@ export default function Result({ match, online, now, pending, action, report }: 
         <div className={s.label}>
           <Swords size={16} /> {match.mode} duel · {match.minutes} min
         </div>
-        <h1 className={won ? s.success : undefined}>{result}</h1>
+        <div className={s.outcome}>
+          <h1 className={won ? s.success : undefined}>{result}</h1>
+          {match.winnerId && <Helmet away={match.winnerId !== match.host.id} />}
+        </div>
         <p className={s.summary}>
           {[
             match.problem?.title,

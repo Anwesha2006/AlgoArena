@@ -118,12 +118,14 @@ export class Judge0 {
   constructor(env: NodeJS.ProcessEnv = process.env, private readonly request = fetch) {
     const url = URL.parse(env.JUDGE0_URL ?? '');
     const secret = env.JUDGE0_TOKEN?.trim();
+    if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') throw new Error('TLS verification is required');
     if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !secret) {
       throw new Error('Configure JUDGE0_URL (private HTTPS endpoint) and JUDGE0_TOKEN');
     }
     this.base = url.href.replace(/\/+$/, '');
     this.headers = { 'Content-Type': 'application/json', 'X-Auth-Token': secret };
-    if (env.JUDGE0_AUTHORIZATION) this.headers['X-Auth-User'] = env.JUDGE0_AUTHORIZATION;
+    const user = env.JUDGE0_AUTHORIZATION?.trim();
+    if (user) this.headers['X-Auth-User'] = user;
   }
 
   private async send(path: string, signal: AbortSignal, body?: string, limit = 65_536) {
@@ -135,16 +137,24 @@ export class Judge0 {
       redirect: 'error',
       cache: 'no-store',
     });
+    if (response.status === 401 || response.status === 403) {
+      await response.body?.cancel();
+      throw new Error('unauthorized');
+    }
     return json(response, limit);
   }
 
   async healthy(): Promise<boolean> {
+    return await this.probe() === 'ready';
+  }
+
+  async probe() {
     try {
       const signal = AbortSignal.timeout(4_000);
       const [config, languages, workers] = await Promise.all([
         this.send('/config_info', signal), this.send('/languages', signal), this.send('/workers', signal),
       ]);
-      z.object({
+      const limits = z.object({
         enable_network: z.literal(false),
         allow_enable_network: z.literal(false),
         maintenance_mode: z.literal(false),
@@ -153,14 +163,19 @@ export class Judge0 {
         max_memory_limit: z.number().min(131_072),
         max_cpu_time_limit: z.number().min(2),
         max_wall_time_limit: z.number().min(5),
-      }).parse(config);
+      }).safeParse(config);
+      if (!limits.success) return 'unsafe_or_incompatible_config';
       const active = z.array(z.object({ id: z.number(), name: z.string() })).parse(languages);
-      return active.some(l => l.id === languageIds.python && l.name.startsWith('Python (3.')) &&
-        active.some(l => l.id === languageIds.cpp && l.name.startsWith('C++ (GCC ')) &&
-        z.array(z.object({ available: z.number(), paused: z.number() })).parse(workers)
-          .some(w => w.available > w.paused);
-    } catch {
-      return false;
+      if (!active.some(l => l.id === languageIds.python && l.name.startsWith('Python (3.')) ||
+          !active.some(l => l.id === languageIds.cpp && l.name.startsWith('C++ (GCC '))) {
+        return 'languages_unavailable';
+      }
+      return z.array(z.object({ available: z.number(), paused: z.number() })).parse(workers)
+        .some(w => w.available > w.paused) ? 'ready' : 'no_judge0_workers';
+    } catch (error) {
+      if (error instanceof Error && error.message === 'unauthorized') return 'unauthorized';
+      if (error instanceof Error && error.name === 'TimeoutError') return 'timeout';
+      return 'gateway_unavailable';
     }
   }
 

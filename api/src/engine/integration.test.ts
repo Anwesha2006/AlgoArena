@@ -110,11 +110,12 @@ test('PostgreSQL duel transactions', {
 
   await t.test('expired links and submissions outside the database time window are refused', async () => {
     const { id, a, b } = await duel('private');
-    const later = new Date(Date.now() + 60_000);
+    const dbTime = +(await now(db));
+    const later = new Date(dbTime + 60_000);
     await db.match.update({ where: { id }, data: { startAt: later } });
     await assert.rejects(admit(id, a, request()), { status: 409 });
     assert.equal((await snapshot(id, a)).problem, null);
-    await db.match.update({ where: { id }, data: { startAt: new Date(Date.now() - 61_000), deadlineAt: new Date(Date.now() - 100) } });
+    await db.match.update({ where: { id }, data: { startAt: new Date(dbTime - 61_000), deadlineAt: new Date(dbTime - 100) } });
     await assert.rejects(admit(id, b, request()), { status: 409 });
     assert.equal(await db.attempt.count({ where: { matchId: id } }), 0);
     await Promise.all([resolve(id), resolve(id)]);
@@ -124,6 +125,15 @@ test('PostgreSQL duel transactions', {
     const lobby = await createLobby(db, a.id, settings);
     await db.match.update({ where: { id: lobby.id }, data: { expiresAt: new Date(0) } });
     await assert.rejects(join(b, invite(lobby.id)), { status: 410 });
+  });
+
+  await t.test('a slow API clock cannot hide a started problem', async t => {
+    const { id, a } = await duel('private');
+    const slowTime = Date.now() - 60_000;
+    t.mock.method(Date, 'now', () => slowTime);
+    const state = await snapshot(id, a);
+    assert.ok(state.startAt && state.serverTime >= state.startAt);
+    assert.ok(state.problem);
   });
 
   await t.test('same-player retries, one in-flight submission, run isolation, and private snapshot filtering', async () => {
@@ -273,7 +283,7 @@ test('PostgreSQL duel transactions', {
       const second = await admit(id, b, request());
       await finish(second.id, { verdict: 'accepted' });
       if (overdue) {
-        await db.match.update({ where: { id }, data: { freezeAt: new Date(Date.now() - 61_000) } });
+        await db.match.update({ where: { id }, data: { freezeAt: new Date(+(await now(db)) - 61_000) } });
         await resolve(id);
       } else {
         await finish(first.id, { verdict: 'infra_error' });

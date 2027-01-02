@@ -3,10 +3,10 @@ import { SignIn } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useSession, clerkKey } from '@/lib/session';
+import { useSession } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 export default function Access({ next }: { next: string }) {
-  const { ready, me, guest, error } = useSession();
+  const { ready, accountAvailable, me, guest, error } = useSession();
   const router = useRouter();
   const [busy, busySet] = useState(false),
     [message, set] = useState('');
@@ -31,8 +31,28 @@ export default function Access({ next }: { next: string }) {
         Player access
       </div>
       <h1>Enter the arena</h1>
-      {clerkKey ? (
-        <SignIn routing="hash" forceRedirectUrl={next} signUpForceRedirectUrl={next} />
+      {!ready ? (
+        <p role="status">Checking sign-in...</p>
+      ) : accountAvailable ? (
+        <SignIn
+          appearance={{
+            variables: {
+              colorPrimary: '#ff651f',
+              colorPrimaryForeground: '#101012',
+              colorBackground: '#1c1c1f',
+              colorForeground: '#f4f4f5',
+              colorInput: '#131315',
+              colorInputForeground: '#ffffff',
+              colorMutedForeground: '#bdbdc2',
+              borderRadius: '2px',
+              fontFamily: 'Inter Variable, Arial, sans-serif',
+            },
+            elements: { rootBox: { width: '100%' }, cardBox: { width: '100%', boxShadow: 'none' } },
+          }}
+          routing="hash"
+          forceRedirectUrl={next}
+          signUpForceRedirectUrl={next}
+        />
       ) : (
         <p className="notice">
           Account sign-in is unavailable. Ranked play, friends and tournament entry require a verified

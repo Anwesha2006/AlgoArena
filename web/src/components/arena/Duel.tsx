@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Clock3, FileText, Flag, History, LogOut, Timer } from 'lucide-react';
+import Versus, { Helmet } from '../Versus';
 import type { Player, Match, Problem } from '@/lib/api';
 import type { RoomProps } from './Room';
 import { Brand, CopyText, elapsed, Modal, seconds, Signal, Verdict } from './UI';
@@ -7,10 +8,12 @@ import { SplitHandle } from './SplitHandle';
 import Workspace from './Workspace';
 import s from './Arena.module.css';
 
-function Competitor({ player, me }: { player: Player; me?: boolean }) {
+function Competitor({ player, me, away }: { player: Player; me?: boolean; away: boolean }) {
   return (
     <div className={s.player}>
-      <span className={s.avatar}>{Array.from(player.name)[0]}</span>
+      <span className={s.avatar}>
+        <Helmet away={away} />
+      </span>
       <div>
         <div className={s.name}>
           {player.name}
@@ -110,7 +113,7 @@ export default function Duel(props: RoomProps) {
       <header className={s.bar}>
         <Brand />
         <div className={s.faceoff}>
-          {self && <Competitor player={self} me />}
+          {self && <Competitor player={self} away={self.id !== match.host.id} me />}
           <span
             role="timer"
             className={!ended && remaining <= 60000 ? s.urgent : s.timer}
@@ -118,7 +121,7 @@ export default function Duel(props: RoomProps) {
           >
             <Clock3 size={17} /> {ended ? 'Locked' : seconds(Math.min(match.minutes * 60000, remaining))}
           </span>
-          {opponent && <Competitor player={opponent} />}
+          {opponent && <Competitor player={opponent} away={opponent.id !== match.host.id} />}
         </div>
         <div className={s.actions}>
           <Signal connected={online} />
@@ -152,11 +155,16 @@ export default function Duel(props: RoomProps) {
         </div>
       )}
       {untilStart > 0 || !match.problem ? (
-        <div className={s.center}>
-          <div>
-            <span className={s.label}>Get ready</span>
-            <h1>{untilStart > 0 ? 'Starting in ' + Math.ceil(untilStart / 1000) : 'Opening problem…'}</h1>
+        <div className={s.countdown}>
+          <span className={s.label}>
+            {match.mode} duel · {match.minutes} min · {match.difficulty}
+          </span>
+          <Versus />
+          <div className={s.contenders}>
+            <strong>{match.host.name}</strong>
+            <strong>{match.guest?.name}</strong>
           </div>
+          <h1>{untilStart > 0 ? 'Starting in ' + Math.ceil(untilStart / 1000) : 'Opening problem…'}</h1>
         </div>
       ) : (
         <div className={s.grid} ref={parent} style={{ gridTemplateColumns: split + '% 8px minmax(0, 1fr)' }}>

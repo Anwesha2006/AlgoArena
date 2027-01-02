@@ -78,9 +78,13 @@ export class Judge {
     const redis = this.connection();
     let verifiedUntil = 0;
     let checking: Promise<boolean> | undefined;
+    let lastStatus = '';
     const check = () => {
       if (checking) return checking;
-      checking = gateway.healthy().then(async ok => {
+      checking = gateway.probe().then(async status => {
+        if (status !== lastStatus) console.log('Judge0 probe:', status);
+        lastStatus = status;
+        const ok = status === 'ready';
         verifiedUntil = ok ? Date.now() + 15_000 : 0;
         if (ok && this.enabled() && this.worker?.isRunning()) {
           await redis.set(heartbeat, '1', 'EX', 15);
@@ -118,7 +122,7 @@ export class Judge {
     });
     this.worker.on('error', unavailable);
     this.worker.on('failed', () => console.warn('Judge job failed or awaiting retry'));
-    void check();
+    void this.worker.waitUntilReady().then(check).catch(unavailable);
     this.interval = setInterval(() => { void check(); }, 7_000);
     this.interval.unref();
   }

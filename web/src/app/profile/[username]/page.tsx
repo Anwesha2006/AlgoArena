@@ -2,6 +2,7 @@
 import { use } from 'react';
 import { Loading, useData } from '@/components/player';
 import { type Profile, useSession } from '@/lib/session';
+import { RankBadge } from '@/components/Insignia';
 import Link from 'next/link';
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -24,8 +25,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
             @{u.username} {u.college && ' · ' + u.college}
           </p>
           <div className="summary">
+            <RankBadge rating={u.rating} />
             {[
-              [u.rating, 'ELO'],
               [u.games, 'Ranked games'],
               [u.played, 'Total duels'],
               [u.wins, 'Wins'],

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/space-grotesk';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './inside.css';

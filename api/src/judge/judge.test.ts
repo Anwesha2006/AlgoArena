@@ -54,6 +54,24 @@ test('only authenticated HTTPS endpoints are valid and health fails closed on un
   assert.equal(await new Judge0(env, async () => Response.error()).healthy(), false);
 });
 
+test('probe distinguishes credentials, timeout, unsafe settings and missing capacity', async () => {
+  const gateway = new Judge0({ ...env, JUDGE0_AUTHORIZATION: 'fixture-user' }, async (url, options) => {
+    const headers = new Headers(options?.headers);
+    assert.equal(headers.get('X-Auth-User'), 'fixture-user');
+    assert.equal(headers.get('X-Auth-Token'), env.JUDGE0_TOKEN);
+    assert.ok(options?.signal);
+    assert.equal(options.redirect, 'error');
+    return String(url).endsWith('/workers') ? Response.json([]) : probe(new URL(String(url)).pathname);
+  });
+  assert.equal(await gateway.probe(), 'no_judge0_workers');
+  for (const status of [401, 403]) {
+    assert.equal(await new Judge0(env, async () => new Response(null, { status })).probe(), 'unauthorized');
+  }
+  assert.equal(await new Judge0(env, async () => { throw new DOMException('', 'TimeoutError'); }).probe(), 'timeout');
+  assert.equal(await new Judge0(env, async url =>
+    probe(new URL(String(url)).pathname, { allow_enable_network: true })).probe(), 'unsafe_or_incompatible_config');
+});
+
 test('official batches pin limits, send no expected values, and handle pending + reordered results', async () => {
   let polls = 0;
   const gateway = new Judge0(env, async (url, options) => {

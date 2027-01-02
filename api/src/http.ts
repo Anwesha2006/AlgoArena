@@ -8,6 +8,7 @@ import {
   db,
   guest,
   ident,
+  judgePaused,
   isGuest,
   limit,
   memberOf,
@@ -16,7 +17,7 @@ import {
   settings,
   verified,
 } from './core';
-import { admit, available, createLobby, join, manage, snapshot } from './engine/matches';
+import { admit, judge, createLobby, join, manage, snapshot } from './engine/matches';
 import { events, friendAction, friends, history, matchmake, queue, rankings, tournament } from './community';
 import { draft, moderate, overview, preview } from './moderation';
 import { coach } from './coach';
@@ -60,7 +61,10 @@ async function handle(req: Request) {
   const token = req.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];
   if (read && path === '/health') {
     await db.$queryRaw`SELECT 1`;
-    return { ok: true, judgeReady: await available() };
+    const judgeStatus = !judge.enabled() ? 'disabled'
+      : await judgePaused() ? 'paused'
+      : await judge.ready() ? 'ready' : 'worker_unavailable';
+    return { ok: true, judgeReady: judgeStatus === 'ready', judgeStatus };
   }
   await limit('ip:' + ip, 1800, 60);
   if (path === '/guest' && post) {

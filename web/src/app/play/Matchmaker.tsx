@@ -1,17 +1,18 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Link2, Swords, Shield, Shuffle, Clock3, Code2 } from 'lucide-react';
+import { ArrowRight, Clock3, Code2 } from 'lucide-react';
 import { useSession } from '@/lib/session';
+import { request } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-type Mode = 'private' | 'casual' | 'ranked';
+import { Insignia, type Mode } from '@/components/Insignia';
 type Ticket = { difficulty: string; mode: Mode };
 type MatchOffer = { id: string; status: string };
 const modes = [
-  ['private', 'Challenge a friend', 'Send a private invite link.', Link2],
-  ['casual', 'Quick match', 'Play an unrated rival.', Shuffle],
-  ['ranked', 'Ranked duel', 'Compete for ELO.', Shield],
+  ['private', 'Challenge a friend', 'Send a private invite link.'],
+  ['casual', 'Quick match', 'Play an unrated rival.'],
+  ['ranked', 'Ranked duel', 'Compete for ELO.'],
 ] as const;
 type Setup = { initial: Mode; initialMinutes: number; initialLevel: string };
 export default function Matchmaker({ initial, initialMinutes, initialLevel }: Setup) {
@@ -22,30 +23,55 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
     [error, setError] = useState(''),
     [ticket, setTicket] = useState<Ticket | null>(null),
     [offer, setOffer] = useState<MatchOffer | null>(null),
+    [unreachable, setUnreachable] = useState(false),
+    [queueError, setQueueError] = useState(''),
+    [retry, setRetry] = useState(0),
     [online, setOnline] = useState<boolean>();
-  const { ready, me, api } = useSession();
+  const { ready, me, api, reload, error: sessionError } = useSession();
   const router = useRouter();
-  const state = useCallback(async () => {
-    const health = await api<{ judgeReady: boolean }>('/health');
-    setOnline(health.judgeReady);
-    if (!me) return;
-    const res = await api<{ active: MatchOffer | null; ticket: Ticket | null }>('/queue');
-    setOffer(res.active);
-    if (res.ticket) {
-      setMode(res.ticket.mode);
-      setLevel(res.ticket.difficulty);
-      setTicket(res.ticket);
-    }
-  }, [api, me]);
   useEffect(() => {
-    if (ready) {
-      const timer = setTimeout(
-        () => void state().catch(() => setError('The arena service is unavailable. Refresh to retry.')),
-        0,
-      );
-      return () => clearTimeout(timer);
-    }
-  }, [ready, state]);
+    if (!ready) return;
+    let stopped = false;
+    let failures = 0;
+    const check = async () => {
+      try {
+        const health = await request<{ judgeReady: boolean }>('/health');
+        if (stopped) return;
+        setOnline(health.judgeReady);
+        setUnreachable(false);
+      } catch {
+        if (stopped) return;
+        setUnreachable(true);
+        timer = setTimeout(check, Math.min(2000 * 2 ** failures, 30000));
+        failures++;
+        return;
+      }
+      // A failed /me request during an outage can leave a returning player signed out.
+      if (!me) {
+        setQueueError('');
+        if (sessionError && failures > 0) await reload();
+        return;
+      }
+      try {
+        const res = await api<{ active: MatchOffer | null; ticket: Ticket | null }>('/queue');
+        if (stopped) return;
+        setQueueError('');
+        setOffer(res.active);
+        if (res.ticket) {
+          setMode(res.ticket.mode);
+          setLevel(res.ticket.difficulty);
+          setTicket(res.ticket);
+        }
+      } catch (e) {
+        if (!stopped) setQueueError(e instanceof Error ? e.message : 'Could not check your queue.');
+      }
+    };
+    let timer = setTimeout(check, 0);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [ready, api, me, reload, sessionError, retry]);
   useEffect(() => {
     if (!ticket) return;
     let stop = false;
@@ -133,7 +159,7 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
         <section>
           <h2 className="subheading">Game mode</h2>
           <div className="mode-tabs">
-            {modes.map(([value, title, detail, Icon]) => (
+            {modes.map(([value, title, detail]) => (
               <button
                 type="button"
                 key={value}
@@ -144,7 +170,7 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
                 }}
                 aria-pressed={mode === value}
               >
-                <Icon />
+                <Insignia mode={value} />
                 <span>
                   <b>{title}</b>
                   <small>{detail}</small>
@@ -179,7 +205,7 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
           </div>
         </section>
         <aside>
-          <Swords size={32} color="var(--aqua)" />
+          <Insignia mode={mode} />
           <h2 className="subheading">
             {ticket ? 'Looking for a rival…' : modes.find((m) => m[0] === mode)?.[1]}
           </h2>
@@ -201,7 +227,14 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
           ) : (
             <Button
               size="lg"
-              disabled={!ready || busy || !!offer || (online === false && mode !== 'private')}
+              disabled={
+                !ready ||
+                unreachable ||
+                !!queueError ||
+                busy ||
+                !!offer ||
+                (online === false && mode !== 'private')
+              }
               onClick={play}
             >
               {busy
@@ -214,10 +247,23 @@ export default function Matchmaker({ initial, initialMinutes, initialLevel }: Se
               <ArrowRight />
             </Button>
           )}
-          {online === false && (
-            <p className="notice">
-              The code judge is offline. Private rooms are open, but duels cannot start yet.
+          {unreachable ? (
+            <p role="status" className="notice">
+              Cannot reach the arena. Retrying automatically…
             </p>
+          ) : queueError ? (
+            <div role="alert" className="error">
+              {queueError}{' '}
+              <Button variant="outline" size="sm" onClick={() => setRetry((n) => n + 1)}>
+                Retry queue check
+              </Button>
+            </div>
+          ) : (
+            online === false && (
+              <p className="notice">
+                The code judge is offline. Private rooms are open, but duels cannot start yet.
+              </p>
+            )
           )}
           {error && (
             <p role="alert" className="error">

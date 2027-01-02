@@ -13,8 +13,9 @@ async function main() {
   }
 
   const gateway = new Judge0();
-  if (!await gateway.healthy()) {
-    console.error('Judge0 health check failed. Verify connectivity, authentication, workers, network policy and language IDs.');
+  const status = await gateway.probe();
+  if (status !== 'ready') {
+    console.error('Judge0 probe failed:', status);
     process.exitCode = 1;
     return;
   }

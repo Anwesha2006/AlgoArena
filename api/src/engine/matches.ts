@@ -127,7 +127,9 @@ export async function snapshot(id: string, u: User) {
     rematchExpires,
     rematchId,
   } = m;
-  const [host, guest] = await Promise.all([
+  // Match starts and deadlines are recorded by PostgreSQL. Use its clock for visibility too.
+  const [serverTime, host, guest] = await Promise.all([
+    now(db),
     player(m.host, m.hostReady),
     m.guest && player(m.guest, m.guestReady),
   ]);
@@ -152,9 +154,9 @@ export async function snapshot(id: string, u: User) {
     judgeReady,
     meId: u.id,
     language: u.language,
-    serverTime: new Date(),
+    serverTime,
     problem:
-      m.puzzle && startAt && +startAt <= Date.now()
+      m.puzzle && startAt && +startAt <= +serverTime
         ? visibleProblem(m.puzzle.data as unknown as Problem)
         : null,
     attempts: m.attempts.filter((a) => a.userId === u.id).map(({ userId: _id, ...a }) => a),

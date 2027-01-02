@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Loading, Player, useData } from '@/components/player';
 import type { Profile } from '@/lib/session';
+import { RankBadge } from '@/components/Insignia';
 import Link from 'next/link';
 type Rankings = {
   players: Profile[];
@@ -28,7 +29,7 @@ function Ladder({ players }: { players: Profile[] }) {
               <td>{u.college || '—'}</td>
               <td>{u.games}</td>
               <td>
-                <strong>{u.rating}</strong>
+                <RankBadge rating={u.rating} />
               </td>
             </tr>
           ))}

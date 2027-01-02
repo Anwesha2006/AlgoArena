@@ -1,7 +1,13 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, Swords, ChevronDown, Link2, Terminal, Trophy, Shuffle } from 'lucide-react';
+import Versus from '@/components/Versus';
+import { Insignia } from '@/components/Insignia';
+import { ArrowRight, Swords, ChevronDown, Link2, Terminal, Trophy, UserRoundPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+const modes = [
+  ['ranked', 'Ranked duel', 'Climb the Elo ladder.'],
+  ['casual', 'Quick match', 'Play an unrated opponent.'],
+  ['private', 'Private duel', 'Set the rules with a friend.'],
+] as const;
 const steps = [
   [
     Link2,
@@ -47,41 +53,52 @@ export default function Home() {
       <section className="hero shell">
         <div className="intro">
           <div className="kicker">
-            <i /> Live 1v1 coding duels
+            <i /> Competitive coding · 1v1
           </div>
           <h1>
-            Outcode your
+            Outcode
             <br />
-            <em>opponent.</em>
+            your <em>rival.</em>
           </h1>
-          <p>One problem. Two programmers. Race a friend or a ranked rival to the first correct solution.</p>
+          <p>
+            Two players. One problem. Race head-to-head in Python or C++ and land the first correct solution.
+          </p>
           <div className="actions">
             <Button size="lg" asChild>
-              <Link href="/play?mode=private">
-                <Swords />
-                Challenge a friend
+              <Link href="/play?mode=casual">
+                <Swords /> Find a match
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link href="/play?mode=casual">
-                <Shuffle />
-                Find a match
+              <Link href="/play?mode=private">
+                <UserRoundPlus /> Challenge a friend
               </Link>
             </Button>
           </div>
         </div>
-        <div className="keyart">
-          <Image
-            src="/rivals.png"
-            alt="Two headset-wearing competitors face off in cyan and violet"
-            width={1536}
-            height={1024}
-            priority
-            sizes="(max-width: 800px) 100vw, 62vw"
-          />
+        <Versus />
+      </section>
+      <section className="shell modes">
+        <div className="spread">
+          <h2>Game modes</h2>
+          <Link href="#how" className="textlink">
+            How to play <ChevronDown size={16} />
+          </Link>
+        </div>
+        <div className="mode-list">
+          {modes.map(([id, title, description]) => (
+            <Link href={'/play?mode=' + id} key={id}>
+              <Insignia mode={id} />
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+              <ArrowRight size={19} />
+            </Link>
+          ))}
         </div>
       </section>
-      <section className="shell steps" aria-label="How to play">
+      <section className="shell steps" id="how" aria-label="How to play">
         {steps.map(([Icon, title, desc], i) => (
           <article key={title}>
             <div className="stephead">

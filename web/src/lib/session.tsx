@@ -20,6 +20,7 @@ export type User = Profile & {
 };
 type Session = {
   ready: boolean;
+  accountAvailable: boolean;
   me: User | null;
   error: string;
   getToken: () => Promise<string>;
@@ -65,10 +66,10 @@ function State({ children, clerk }: { children: ReactNode; clerk?: ReturnType<ty
   const loaded = !clerk || clerk.isLoaded;
   const router = useRouter();
   useEffect(() => {
-    if (loaded) {
-      const timer = setTimeout(reload, 0);
-      return () => clearTimeout(timer);
-    }
+    // Guest sessions can resume even if the external sign-in script never loads.
+    // When Clerk becomes available, reload with its authenticated session.
+    const timer = setTimeout(reload, loaded ? 0 : 3000);
+    return () => clearTimeout(timer);
   }, [loaded, reload]);
   const guest = async () => {
     const res = await request<{ token: string; user: User }>('/guest', {});
@@ -83,7 +84,7 @@ function State({ children, clerk }: { children: ReactNode; clerk?: ReturnType<ty
     router.replace('/');
   };
   return (
-    <Context.Provider value={{ ready, me, error, api, getToken, guest, logout, reload }}>
+    <Context.Provider value={{ ready, accountAvailable: !!clerk && loaded, me, error, api, getToken, guest, logout, reload }}>
       {children}
     </Context.Provider>
   );
